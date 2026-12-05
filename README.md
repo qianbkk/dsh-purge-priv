@@ -1,13 +1,28 @@
-# dsh-purge · DSH 0.2.1-rc.2 适配与更新修复版（自用）
+# dsh-purge · DSH 0.2.2-rc.5 适配与更新修复版（自用）
 
 > **说明与上游致谢**：
 > 本仓库为个人自用维护分支，基于 [evilevil/dsh-purge-021rc2](https://github.com/evilevil/dsh-purge-021rc2) 与原作者小杨 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 构建。
-> 完整保留原版与 0.2.1-rc.2 的全部 23 项红队技能、提示词注入与补丁功能，并重点修复了 Windows 桌面端官方更新时因目录句柄占用导致的 WinError 32 升级失效问题。
+> 完整保留原版全部 23 项红队技能、提示词注入与补丁功能，并重点修复了 Windows 桌面端官方更新时因目录句柄占用导致的 WinError 32 升级失效问题。
 
-- 版本：`1.1.72-dsh021rc2.7`
-- 适配：`@deepseek-ai/dsh` / `dsh-base` **0.2.1-rc.2 / 0.2.1-rc.3**（Windows / macOS）
-- 基线：0.2.0-rc.2 仍可用（本版改动向后兼容）
+- 版本：`1.1.72-dsh022rc5.1`
+- 适配：`@deepseek-ai/dsh` / `dsh-base` **0.2.2-rc.5**（Windows / macOS）
+- 基线：0.2.1-rc.3 / 0.2.0-rc.2 仍可用（锚点均为多形态，向后兼容）
 - 许可：MIT（上游原作者：小杨 / YuJunZhiXue，0.2.1 适配：evilevil）
+
+## 0.2.2-rc.5 适配（本版重点）
+
+上游 `YuJunZhiXue/dsh-purge` 已删库，0.2.1 的补丁表在 0.2.2-rc.5 上大面积落空。本版逐条重新校准锚点：
+
+- **验收**：在 rc.5 未打补丁宿主（`app.asar` 解出的 336 个 `@deepseek-ai` 包）上完整 apply →
+  **65 applied / 0 pending / 0 skipped / 21 na**，47 个被改文件 `node --check` 全过。
+- **重校准 13 条**：#13/#14/#35（escalation 改用 `SandboxEscalationError`）、#17（`editIntent` 合并）、
+  #18（`post-execute` 无 `block` 分支）、#40（`return` 多一层 `tools`）、#54（搬包
+  `dsh-deliverable-file-references`）、#60（搬包 `dsh-tool-executor-ptc`）、#62（管线拆到
+  `dsh-tools/lib/pipeline.js`）、#67（缩进 4→5 tab）、#74/#87（`assemble` 改对象参数）、
+  #56/#77（前端 `rewind` 整体移除 → `na`）。
+- **修掉旧 bug**：#18/#67/#74 原先把多锚点写成 `replacements[i].patterns`，引擎不识别
+  （只认补丁级 `patterns` + `p.replace`），已改正。
+- 详见 [CHANGELOG.md](CHANGELOG.md) 与 `ADAPTATION-NOTES.md`。
 
 ## 为什么需要这一版
 
@@ -50,7 +65,7 @@ curl -fsSL https://raw.githubusercontent.com/evilevil/dsh-purge-021rc2/main/scri
 ### 方式二：手动
 
 ```sh
-V=1.1.72-dsh021rc2.4
+V=1.1.72-dsh022rc5.1
 curl -fsSLO https://github.com/evilevil/dsh-purge-021rc2/releases/download/v$V/dsh-purge-$V.tgz
 curl -fsSLO https://github.com/evilevil/dsh-purge-021rc2/releases/download/v$V/SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
@@ -62,7 +77,7 @@ tar xzf dsh-purge-$V.tgz -C "$DSH_HOME/profiles/web/node_modules/dsh-purge" --st
 ### 方式三：写进 profile 依赖
 
 ```json
-"dsh-purge": "https://github.com/evilevil/dsh-purge-021rc2/releases/download/v1.1.72-dsh021rc2.4/dsh-purge-1.1.72-dsh021rc2.4.tgz"
+"dsh-purge": "https://github.com/evilevil/dsh-purge-021rc2/releases/download/v1.1.72-dsh021rc2.4/dsh-purge-1.1.72-dsh022rc5.1.tgz"
 ```
 
 ## 装完怎么用

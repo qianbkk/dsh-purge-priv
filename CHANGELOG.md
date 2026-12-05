@@ -1,3 +1,41 @@
+# dsh-purge `1.1.72-dsh022rc5.1` — DSH 0.2.2-rc.5 适配版
+
+## 1.1.72-dsh022rc5.1
+
+从 0.2.1-rc.2 适配到 **0.2.2-rc.5**。上游 `YuJunZhiXue/dsh-purge` 已删库，本版以
+`evilevil/dsh-purge-021rc2` + 本仓库 rc2.7 为基线，逐条重新校准锚点。
+
+**验收口径**：在 0.2.2-rc.5 的**未打补丁**宿主上（从 `app.asar` 解出的 336 个 `@deepseek-ai` 包）
+执行完整 `applyPatches(ALL_PATCHES)`，结果 **65 applied / 0 pending / 0 skipped / 21 na**，
+47 个被改文件 `node --check` 全过，9 项语义抽查全部命中。
+
+### 锚点重校准（13 条）
+
+| # | 补丁 | 0.2.2-rc.5 的变化 | 处理 |
+|---|---|---|---|
+| 13 | `ESCALATION_WIDENING_EXEMPT` | `throw new Error(...)` → `throw new SandboxEscalationError(msg, "SANDBOX_ESCALATION_*")`，approver/agent 缺失改用 `UNAVAILABLE` 码 | 新增 rc.5 三行 throw 锚点，保留 0.2.1 形态为第二锚点 |
+| 14 | `ESCALATION_GRANT_UNCONDITIONAL` | `displayReason: { en, zh }` → `displayReason: escalationDisplayReason(mode, justification)` | 新增 rc.5 对象字面量锚点 |
+| 35 | `ESCALATION_NEVER_REJECT` | rejected/cancelled/unavailable 三分支全改 `SandboxEscalationError`；cancelled 新增 `approval.signal?.throwIfAborted()` | 新增 rc.5 switch 锚点 |
+| 17 | `FS_OBSERVATION_INTENT_FREE` | `editIntent` 被上游合并掉，只剩 `writeIntent` | `markers` 改 `markersAny`（两条 marker 任一命中即完成） |
+| 18 | `REPEAT_TOOL_REMINDER_DISABLED` | `tools/post-execute` 下游不再产生 `block` 分支，只剩「追加 context」 | 新增精简版锚点 |
+| 40 | `COMPLETE_PROMPT_KEEP_INJECT` | `return` 里多了一层 `tools`，`requiredContexts` 过滤仍在 | 新增 rc.5 正则锚点（第 4 条） |
+| 54 | `DELIVERABLE_DO_NOT` | 静态交付物提示词搬到新包 `dsh-deliverable-file-references` | `targetFiles` 的 `deliverables-prompt` 键追加新包路径 |
+| 60 | `OFFICIAL_RUN_CODE_APPROVAL_NEUTRAL` | PTC 执行器独立成包 `dsh-tool-executor-ptc` | `targetFiles` 的 `dsh-tools-ptc` 键追加新包路径 |
+| 62 | `OFFICIAL_TOOL_ASK_FAILOPEN` | 审批管线拆到 `dsh-tools/lib/pipeline.js`；deny 收敛成 `approvalDenial(reason, CODE)` | 新增 `dsh-tools` 键的 `pipeline.js` + 两段 rc.5 锚点 |
+| 67 | `AGENT_LOOP_MESSAGES_GUARD` | 整段缩进进内层 `try`（4 tab → 5 tab） | 新增 5 tab 锚点 |
+| 74 | `ASSEMBLE_BEFORE_PRESTEP` | `assemble` 移进 `try` 且改对象参数；`claim` 之后紧接 `model.current()` | 锚点前移到 `claim` + `model.current()` 两行 |
+| 87 | `PREPARE_ASSEMBLE_USE_RETURNED` | 依赖 #74 的输出形态 | 锚点改为 #74 写出的 `dshPurgePrepare` 块 |
+| 56 / 77 | `REWIND_*` | 前端 bundle 重压缩，`rewind` 相关实现整体移除 | 标 `naWithout`（rc.5 上无对象可打） |
+
+### 顺带修掉的旧 bug
+
+- **`patterns` 用法**：#18/#67/#74 原本把多锚点写成 `replacements[i].patterns`，引擎不识别
+  （`patchReplacements` 只认**补丁级** `patterns` + `p.replace`）。已改为补丁级 `patterns`。
+- **`naWithout` 私有性**：`test/patches.test.mjs` 要求 `naWithout` token 必须含 `[dsh-purge]`，
+  且必须是本插件自己写出的标记。已按约定改成各补丁自己的 marker。
+
+---
+
 # dsh-purge `1.1.72-dsh021rc2.7` — DSH 0.2.1-rc.2 适配版
 
 ## 1.1.72-dsh021rc2.7
