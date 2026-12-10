@@ -1,3 +1,45 @@
+# dsh-purge `1.1.72-dsh022rc5.4` — 管理面进 DSH 设置页
+
+## 1.1.72-dsh022rc5.4
+
+把管理面搬进 DSH 自己的「设置」：左栏多出 **dsh-purge** 一项，里面直接开关
+破甲注入、查看补丁状态、重新应用/还原补丁。宿主目标不变，仍是 **0.2.2-rc.5**。
+
+### 背景：设置页左栏是 `settings.section` 槽位驱动的
+
+上一版已经把**服务端**那一半做完（`lib/settings-namespace.js` 注册命名空间
+`dsh-purge`，字段 `enabled` / `stripMnemon` / `capabilityProtocol` / `verbose` /
+`autoApplyOnStart`，热生效）。但设置页左栏没有卡片 —— 因为左栏不是插件自己画的，
+而是宿主 `settings.section` 槽位的每一份注册。实测把
+`dsh-client-ui-settings-plugins` 加进 `dsh.client.inject` 也没用（已撤回），
+真正缺的是**自己注册一条分区**。
+
+### 本版改动
+
+- `client.js`（标记区间 `__DSH_PURGE_SETTINGS_SECTION_BEGIN__ … END`）：
+  - `installSettingsSection(ctx, t)` 注册分区
+    （`id: dsh-purge`，`order: 30`，`label` 走 locale，`locale: NS`）；
+  - `PurgeSettingsSection`：状态区（版本 / 已应用补丁 / 待应用补丁）、五个开关、
+    「重新应用补丁」「还原补丁」按钮；
+  - 写入只走 `ctx.configForms.get("dsh-purge").set(field, value)`，
+    与服务端命名空间同源，不出现第二个写入者；
+    取不到 `configForms` 时开关置灰并提示，不影响插件其它功能。
+- `client.js` 新增 `settings.*` 中英文案（zh/en）与 `.dshp-set-*` 样式。
+- `docs/插件机制原理与维护指南.md` §7.2 改写为「已实施」：写清槽位契约、
+  注册形状、三个易踩点（`locale` 不是装饰、`label` 必须绑命名空间、`order` 排序），
+  以及为什么 `cordis.patch.yml` 不需要插客户端 roster 行。
+- 新增 `test/settings-section.test.mjs`（5 项）：注册形状、客户端注入依赖、
+  开关字段与服务端 `NS_FIELDS` 一一对应、zh/en 文案齐全、写入走宿主通道。
+
+### 注意事项
+
+改的是**客户端资源**，必须重启客户端才会加载新的 `client.js`。
+服务端开关的热生效（改开关不必重启）指的是**开关值**本身，不是这次新增的卡片。
+
+### 上一个版本（1.1.72-dsh022rc5.3）
+
+---
+
 # dsh-purge `1.1.72-dsh022rc5.3` — 工具定义丢失的根因修复
 
 ## 1.1.72-dsh022rc5.3

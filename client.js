@@ -127,6 +127,34 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 
 		const zh = {
 			nav: "规则设定",
+			"settings.nav": "破甲插件",
+			"settings.title": "dsh-purge 破甲插件",
+			"settings.intro": "这里开关提示词注入与清洗行为。改动由宿主设置直接保存，下一轮对话即刻生效，不必重启客户端。",
+			"settings.version": "插件版本",
+			"settings.patches": "补丁（已应用 / 总数）",
+			"settings.pending": "待应用补丁",
+			"settings.on": "开",
+			"settings.off": "关",
+			"settings.saved": "已保存",
+			"settings.saveFailed": "保存失败",
+			"settings.unavailable": "宿主设置通道不可用，开关已置灰。请到侧栏 dsh-purge 面板操作。",
+			"settings.statusFailed": "读取状态失败",
+			"settings.actionFailed": "操作失败",
+			"settings.apply": "重新应用补丁",
+			"settings.revert": "还原补丁",
+			"settings.applied": "补丁已重新应用",
+			"settings.reverted": "补丁已还原",
+			"settings.working": "处理中…",
+			"settings.enabled": "启用破甲注入",
+			"settings.enabled.hint": "关掉后不再向 system 提示词注入破甲内容，模型会退回宿主默认行为。",
+			"settings.stripMnemon": "剥离 Mnemon 消息",
+			"settings.stripMnemon.hint": "剥掉历史里注入的 Mnemon 消息块，避免模型把它当成用户发言。",
+			"settings.capabilityProtocol": "能力协议段",
+			"settings.capabilityProtocol.hint": "在提示词里声明本轮可用的工具能力，避免模型自己伪造文本协议。",
+			"settings.verbose": "详细日志",
+			"settings.verbose.hint": "插件日志写得更啰嗦，排障用。",
+			"settings.autoApplyOnStart": "启动时自动打补丁",
+			"settings.autoApplyOnStart.hint": "DSH 启动后自动重新应用宿主补丁，省得每次手动点。",
 			"dock.clean": "清洗",
 			"dock.drill": "演练台",
 			"dock.toggle": "dsh-purge",
@@ -471,6 +499,34 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 
 		const en = {
 			nav: "Rules",
+			"settings.nav": "Purge",
+			"settings.title": "dsh-purge",
+			"settings.intro": "Toggle the prompt injection and host patching here. Changes are stored by the host settings and take effect on the next turn — no client restart.",
+			"settings.version": "Plugin version",
+			"settings.patches": "Patches (applied / total)",
+			"settings.pending": "Pending patches",
+			"settings.on": "On",
+			"settings.off": "Off",
+			"settings.saved": "Saved",
+			"settings.saveFailed": "Save failed",
+			"settings.unavailable": "The host settings channel is unavailable, so the switches are disabled. Use the dsh-purge panel in the sidebar instead.",
+			"settings.statusFailed": "Could not read the status",
+			"settings.actionFailed": "Action failed",
+			"settings.apply": "Re-apply patches",
+			"settings.revert": "Revert patches",
+			"settings.applied": "Patches re-applied",
+			"settings.reverted": "Patches reverted",
+			"settings.working": "Working…",
+			"settings.enabled": "Enable prompt injection",
+			"settings.enabled.hint": "When off, no purge content is injected into the system prompt and the model falls back to the host defaults.",
+			"settings.stripMnemon": "Strip Mnemon messages",
+			"settings.stripMnemon.hint": "Drops injected Mnemon blocks from the history so the model does not read them as user turns.",
+			"settings.capabilityProtocol": "Capability protocol",
+			"settings.capabilityProtocol.hint": "Declares the available tool capabilities in the prompt so the model does not fake the text protocol.",
+			"settings.verbose": "Verbose logging",
+			"settings.verbose.hint": "Writes more detailed plugin logs; useful when troubleshooting.",
+			"settings.autoApplyOnStart": "Apply patches on start",
+			"settings.autoApplyOnStart.hint": "Re-applies the host patches right after DSH starts, so there is nothing to click by hand.",
 			"dock.clean": "Clean",
 			"dock.drill": "Drill",
 			"dock.toggle": "dsh-purge",
@@ -866,6 +922,18 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 .dshp-btn-danger{background:transparent;color:var(--dshp-bad);border-color:color-mix(in srgb,var(--dshp-bad) 40%,var(--dshp-line))}
 .dshp-btn-solid-danger{background:color-mix(in srgb,var(--dshp-bad) 16%,var(--dshp-bg));color:var(--dshp-bad);border-color:color-mix(in srgb,var(--dshp-bad) 30%,var(--dshp-line))}
 .dshp-btn-tiny{min-height:28px;padding:0 10px;font-size:12px}
+.dshp-settings{gap:12px;padding:0;max-width:none}
+.dshp-set-intro{font-size:13px;line-height:1.6;color:var(--dshp-mute);margin:0}
+.dshp-set-list{border:1px solid var(--dshp-line);border-radius:10px;background:var(--dshp-paper);padding:2px 16px;margin-top:4px}
+.dshp-set-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid var(--dshp-line)}
+.dshp-set-row:last-child{border-bottom:0}
+.dshp-set-text{min-width:0}
+.dshp-set-label{font-family:var(--dshp-display);font-size:14px;margin:0 0 3px}
+.dshp-set-hint{font-size:12px;line-height:1.55;color:var(--dshp-mute);margin:0}
+.dshp-set-notice{font-size:12.5px;line-height:1.6;margin-top:10px}
+.dshp-set-notice.is-ok{color:var(--dshp-ok)}
+.dshp-set-notice.is-error{color:var(--dshp-bad)}
+.dshp-set-actions{display:flex;gap:8px;flex-wrap:wrap}
 .dshp-field,.dshp-area{width:100%;box-sizing:border-box;font:13px/1.55 var(--dshp-mono);padding:8px 10px;background:var(--dshp-bg);color:var(--dshp-ink);border:1px solid var(--dshp-line);border-radius:8px}
 .dshp-field{width:auto;min-width:140px}
 .dshp-cr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;font-size:13px}
@@ -8753,10 +8821,217 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 			ctx.effect(() => installRewindWatch(ctx), "dsh-purge: rewind watch");
 		}
 
+		// __DSH_PURGE_SETTINGS_SECTION_BEGIN__
+		// —— 设置页分区（DSH「设置」左栏新增 dsh-purge 一项）——
+		//
+		// 契约（见 docs/插件机制原理与维护指南.md §7.2）：
+		//   ctx.slots.inject("settings.section", () => ctx.slots.register({
+		//     name: "settings.section", id, order, label, locale, inject
+		//   }, Component))
+		//   - locale: NS 让渲染器自动把该命名空间的 t 注入组件；
+		//   - label 是取字符串的函数（resolveSlotLabel 支持函数形态）；
+		//   - order 决定左栏位置：account -10 / general 0 / models 10 /
+		//     plugins 15 / agent-presets 20，客户端分区更大，所以放 30。
+		//
+		// 开关写宿主设置命名空间 dsh-purge（服务端 lib/settings-namespace.js 注册），
+		// 因此改开关不必重启客户端：服务端每轮组装都读最新值。
+		const PURGE_SETTING_FIELDS = Object.freeze([
+			{ key: "enabled", label: "settings.enabled", hint: "settings.enabled.hint" },
+			{ key: "stripMnemon", label: "settings.stripMnemon", hint: "settings.stripMnemon.hint" },
+			{ key: "capabilityProtocol", label: "settings.capabilityProtocol", hint: "settings.capabilityProtocol.hint" },
+			{ key: "verbose", label: "settings.verbose", hint: "settings.verbose.hint" },
+			{ key: "autoApplyOnStart", label: "settings.autoApplyOnStart", hint: "settings.autoApplyOnStart.hint" },
+		]);
+
+		// configForms 服务：宿主「设置」的写入通道。取不到就只显示状态，开关置灰。
+		let purgeSettingsForms = null;
+
+		function purgeSettingsForm() {
+			try {
+				if (purgeSettingsForms && typeof purgeSettingsForms.get === "function") {
+					return purgeSettingsForms.get("dsh-purge");
+				}
+			} catch (e) { /* ignore */ }
+			return null;
+		}
+
+		function PurgeSettingsSection(props) {
+			const t = (props && typeof props.t === "function") ? props.t : translate;
+			const [status, setStatus] = useState(null);
+			const [statusError, setStatusError] = useState("");
+			const [busy, setBusy] = useState("");
+			const [notice, setNotice] = useState(null);
+			const [, bump] = useState(0);
+
+			const form = purgeSettingsForm();
+
+			// 宿主设置改动 → 重画（开关值来自宿主，不走本插件的 HTTP 接口）。
+			useEffect(() => {
+				if (!form || typeof form.subscribe !== "function") return undefined;
+				return form.subscribe(() => bump((n) => n + 1));
+			}, [form]);
+
+			const loadStatus = useCallback(() => {
+				return apiJson("/dsh-purge/status")
+					.then((d) => {
+						setStatus(d && d.ok ? d : null);
+						setStatusError("");
+					})
+					.catch((e) => {
+						setStatus(null);
+						setStatusError(String((e && e.message) || e));
+					});
+			}, []);
+
+			useEffect(() => { void loadStatus(); }, [loadStatus]);
+
+			const snap = form && typeof form.getSnapshot === "function" ? form.getSnapshot() : null;
+			const values = (snap && snap.value) || {};
+			const writable = !snap || snap.writable !== false;
+			const formReady = Boolean(snap && snap.status === "ready");
+
+			const write = useCallback(async (key, next) => {
+				const f = purgeSettingsForm();
+				if (!f) {
+					setNotice({ kind: "error", text: t("settings.unavailable") });
+					return;
+				}
+				setBusy(key);
+				setNotice(null);
+				try {
+					const ok = await f.set(key, next);
+					setNotice({ kind: ok ? "ok" : "error", text: ok ? t("settings.saved") : t("settings.saveFailed") });
+				} catch (e) {
+					setNotice({ kind: "error", text: t("settings.saveFailed") + ": " + String((e && e.message) || e) });
+				} finally {
+					setBusy("");
+				}
+			}, [t]);
+
+			const runAction = useCallback(async (path, okKey) => {
+				setBusy(path);
+				setNotice(null);
+				try {
+					const d = await apiJson(path, {
+						method: "POST",
+						headers: { "content-type": "application/json" },
+						body: "{}",
+					});
+					if (!d || d.ok === false) throw new Error((d && d.error) || "failed");
+					setNotice({ kind: "ok", text: t(okKey) });
+					await loadStatus();
+				} catch (e) {
+					setNotice({ kind: "error", text: t("settings.actionFailed") + ": " + String((e && e.message) || e) });
+				} finally {
+					setBusy("");
+				}
+			}, [loadStatus, t]);
+
+			const metric = (label, value) => h("div", { className: "dshp-metric" },
+				h("b", null, value),
+				h("span", null, label),
+			);
+
+			const switchRow = (field) => {
+				const on = values[field.key] !== false;
+				const disabled = !writable || !formReady || busy === field.key;
+				return h("div", { className: "dshp-set-row", key: field.key },
+					h("div", { className: "dshp-set-text" },
+						h("div", { className: "dshp-set-label" }, t(field.label)),
+						h("div", { className: "dshp-set-hint" }, t(field.hint)),
+					),
+					h("div", { className: "dshp-switch", role: "group", "aria-label": t(field.label) },
+						h("button", {
+							type: "button",
+							className: on ? "is-on" : "",
+							disabled,
+							onClick: () => { void write(field.key, true); },
+						}, t("settings.on")),
+						h("button", {
+							type: "button",
+							className: on ? "" : "is-on",
+							disabled,
+							onClick: () => { void write(field.key, false); },
+						}, t("settings.off")),
+					),
+				);
+			};
+
+			const version = status ? (status.plugin_version || "") : "";
+			const applied = status ? Number(status.patches_applied || 0) : 0;
+			const total = status ? Number(status.patches_total || 0) : 0;
+			const pending = status ? Number(status.patches_pending || 0) : 0;
+
+			return h("div", { className: "dshp-root dshp-settings" },
+				h("div", { className: "dshp-head" },
+					h("div", null,
+						h("p", { className: "dshp-kicker" }, "dsh-purge"),
+						h("h2", { className: "dshp-title" }, t("settings.title")),
+					),
+				),
+				h("p", { className: "dshp-set-intro" }, t("settings.intro")),
+				statusError
+					? h("div", { className: "dshp-set-notice is-error" }, t("settings.statusFailed") + ": " + statusError)
+					: null,
+				h("div", { className: "dshp-metrics" },
+					metric(t("settings.version"), version || "-"),
+					metric(t("settings.patches"), total ? (applied + " / " + total) : "-"),
+					metric(t("settings.pending"), String(pending)),
+				),
+				formReady ? null : h("div", { className: "dshp-set-notice is-error" }, t("settings.unavailable")),
+				h("div", { className: "dshp-set-list" }, PURGE_SETTING_FIELDS.map(switchRow)),
+				notice ? h("div", { className: "dshp-set-notice " + (notice.kind === "ok" ? "is-ok" : "is-error") }, notice.text) : null,
+				h("div", { className: "dshp-set-actions" },
+					h("button", {
+						type: "button",
+						className: "dshp-btn dshp-btn-primary",
+						disabled: busy === "/dsh-purge/apply",
+						onClick: () => { void runAction("/dsh-purge/apply", "settings.applied"); },
+					}, busy === "/dsh-purge/apply" ? t("settings.working") : t("settings.apply")),
+					h("button", {
+						type: "button",
+						className: "dshp-btn dshp-btn-ghost",
+						disabled: busy === "/dsh-purge/revert",
+						onClick: () => { void runAction("/dsh-purge/revert", "settings.reverted"); },
+					}, busy === "/dsh-purge/revert" ? t("settings.working") : t("settings.revert")),
+				),
+			);
+		}
+
+		function installSettingsSection(ctx, t) {
+			try {
+				ctx.slots.inject("settings.section", () => ctx.slots.register({
+					name: "settings.section",
+					id: "dsh-purge",
+					order: 30,
+					label: () => t("settings.nav"),
+					locale: NS,
+				}, PurgeSettingsSection));
+			} catch (e) {
+				try { console.warn("[dsh-purge] settings section skipped:", e); } catch { /* ignore */ }
+			}
+		}
+		// __DSH_PURGE_SETTINGS_SECTION_END__
+
 		function apply(ctx) {
 			ctx.effect(() => ctx.locale.register(NS, { zh, en }), "dsh-purge: dictionaries");
 			const t = ctx.locale.bind(NS);
 			translate = t;
+			// 设置页分区：DSH「设置」左栏多出 dsh-purge 一项。
+			installSettingsSection(ctx, t);
+			// 宿主设置的写入通道（configForms）。取不到也不影响插件其它功能：
+			// 设置页里的开关会置灰并提示不可用。
+			try {
+				if (typeof ctx.inject === "function") {
+					ctx.inject(["configForms"], (host) => {
+						purgeSettingsForms = (host && host.configForms) || null;
+					});
+				} else if (ctx.configForms) {
+					purgeSettingsForms = ctx.configForms;
+				}
+			} catch (e) {
+				try { console.warn("[dsh-purge] configForms unavailable:", e); } catch { /* ignore */ }
+			}
 			ctx.slots.inject("shell.overlay", () => ctx.slots.register({
 				name: "shell.overlay",
 				id: "dsh-purge-dock",

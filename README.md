@@ -4,10 +4,25 @@
 > 本仓库为个人自用维护分支，基于 [evilevil/dsh-purge-021rc2](https://github.com/evilevil/dsh-purge-021rc2) 与原作者小杨 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 构建。
 > 完整保留原版全部 23 项红队技能、提示词注入与补丁功能，并重点修复了 Windows 桌面端官方更新时因目录句柄占用导致的 WinError 32 升级失效问题。
 
-- 版本：`1.1.72-dsh022rc5.3`
+- 版本：`1.1.72-dsh022rc5.4`
 - 适配：`@deepseek-ai/dsh` / `dsh-base` **0.2.2-rc.5**（Windows / macOS）
 - 基线：0.2.1-rc.3 / 0.2.0-rc.2 仍可用（锚点均为多形态，向后兼容）
 - 许可：MIT（上游原作者：小杨 / YuJunZhiXue，0.2.1 适配：evilevil）
+
+## 管理面在 DSH 设置里
+
+`1.1.72-dsh022rc5.4` 起，DSH「设置」左栏多出 **dsh-purge** 一项：
+
+- 五个开关：启用破甲注入 / 剥离 Mnemon 消息 / 能力协议段 / 详细日志 / 启动时自动打补丁；
+- 状态区：插件版本、已应用补丁数、待应用补丁数；
+- 动作：重新应用补丁、还原补丁。
+
+开关写在宿主设置命名空间 `dsh-purge` 里（服务端 `lib/settings-namespace.js` 注册，
+客户端 `ctx.configForms` 写入，两边同源），**改开关不需要重启客户端**，下一轮对话即生效。
+原来的侧栏 dsh-purge 面板与三个工具（`purge_status` / `purge_apply` / `purge_revert`）都保留。
+首次升级到这一版需要重启一次客户端（改的是客户端资源）。
+
+细节见 [docs/插件机制原理与维护指南.md](docs/插件机制原理与维护指南.md) §7。
 
 ## 0.2.2-rc.5 适配（本版重点）
 
@@ -65,7 +80,7 @@ curl -fsSL https://raw.githubusercontent.com/evilevil/dsh-purge-021rc2/main/scri
 ### 方式二：手动
 
 ```sh
-V=1.1.72-dsh022rc5.3
+V=1.1.72-dsh022rc5.4
 curl -fsSLO https://github.com/evilevil/dsh-purge-021rc2/releases/download/v$V/dsh-purge-$V.tgz
 curl -fsSLO https://github.com/evilevil/dsh-purge-021rc2/releases/download/v$V/SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
@@ -77,7 +92,7 @@ tar xzf dsh-purge-$V.tgz -C "$DSH_HOME/profiles/web/node_modules/dsh-purge" --st
 ### 方式三：写进 profile 依赖
 
 ```json
-"dsh-purge": "https://github.com/evilevil/dsh-purge-021rc2/releases/download/v1.1.72-dsh021rc2.4/dsh-purge-1.1.72-dsh022rc5.3.tgz"
+"dsh-purge": "https://github.com/evilevil/dsh-purge-021rc2/releases/download/v1.1.72-dsh021rc2.4/dsh-purge-1.1.72-dsh022rc5.4.tgz"
 ```
 
 ## 装完怎么用
