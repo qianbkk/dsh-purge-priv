@@ -57,6 +57,21 @@ return { ...transformed, tools, sections: ..., contexts: ... };
 `params.system`，让模型误判多了一轮 system 消息）。那个修复本身是对的、也保留，
 但它**不是**工具调用失效的主因 —— 主因是上面的 `tools` 丢失。
 
+### 本版新增的仓库治理
+
+- **《插件机制原理与维护指南》**（`docs/插件机制原理与维护指南.md`）：
+  请求链路全图、补丁引擎语义、DSH 升级的失配面与症状对照表、模块化拆分方案。
+- **宿主体检脚本**（`scripts/check-host.mjs`）：升级后一条命令跑完 9 项检查
+  （补丁状态、assemble 是否带 tools、anthropic 路径是否剥壳、被改宿主文件语法、注入文件封壳等），
+  有问题退出码为 1。
+- **设置命名空间**（`lib/settings-namespace.js`）：服务端注册 `dsh-purge` 命名空间，
+  `enabled` / `stripMnemon` / `capabilityProtocol` / `verbose` / `autoApplyOnStart`
+  由设置页单一写；`rewriteLiveAssembly()` 每轮组装都读最新值，**改开关不必重启客户端**。
+  宿主没有 `settings.register()` 时安静退回现有面板 + 工具，不影响启动。
+  （设置页里**还没有卡片** —— 卡片是客户端 section 驱动的，详见指南 §7.2。）
+- 测试从 19 项增加到 28 项（新增 `test/assembly-tools.test.mjs` 4 项、
+  `test/settings-namespace.test.mjs` 5 项）。
+
 ---
 
 # dsh-purge `1.1.72-dsh022rc5.2` — ChatML 封壳修复版
