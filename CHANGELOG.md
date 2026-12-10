@@ -1,3 +1,64 @@
+# dsh-purge `1.1.72-dsh022rc5.3` — 工具定义丢失的根因修复
+
+## 1.1.72-dsh022rc5.3
+
+修复「模型不调用工具、自己在正文里写工具调用文本」的根因。宿主目标不变，仍是 **0.2.2-rc.5**。
+
+### 根因：宿主 assemble 的返回值里，`tools` 被补丁 #40 漏掉了
+
+宿主 `dsh-system-prompt/lib/index.js` 的 `assemble()` 原本返回：
+
+```js
+return { ...transformed, tools, sections: ..., contexts: ... };
+```
+
+其中 `tools` 是这一轮**可用的工具定义**。补丁 #40（`COMPLETE_PROMPT_KEEP_INJECT`）重写这个
+`return` 时只保留了 `sections` / `contexts`，**`tools` 被整段漏掉**。
+
+后果链条（逐层核实）：
+
+1. `dsh-agent-loop` 的 `preStep()` 拿到 `assembly`，`buildRequest(..., assembly.tools, ...)`；
+2. `assembly.tools` 是 `undefined` → 请求头 `header.tools` 不写 → 宿主**一个工具定义都没发**；
+3. 模型收不到 tools，就退回自己训练时的文本协议，输出 `<|DSML|>` / `<|minimax|><|tool_call|>`；
+4. 宿主按 Anthropic `tool_use` 块解析不到 → 模型调用工具整体失效。
+
+对照实验（直连 MiniMax Anthropic 兼容端点，同一份破甲注入）：
+
+| 请求 | 结果 |
+|---|---|
+| 不带 tools | 模型退回文本协议，**无 tool_use** |
+| 带 tools、不带 system | ✅ 结构化 `tool_use` |
+| 带 tools + 破甲注入 system | ✅ 结构化 `tool_use` |
+
+→ 证明破甲注入不是原因，**tools 缺失才是**；也证明 DSH 侧必须把 tools 带上。
+
+### 修复
+
+- `lib/core.js` 补丁 #40 的替换文本全部补回 `tools`：
+  `...(typeof tools !== "undefined" ? { tools } : {})`。
+  用 `typeof` 守卫是为了让 0.2.1-rc.2（没有 `tools` 局部变量的形态）也能安全套用。
+- 新增一条迁移替换：把**已经打过旧补丁**的宿主（return 里没有 tools 的形态）搬回带 tools 的形态，
+  这样已经装好的机器只要再打一次补丁就能修好。
+- `lib/index.js` 的 `assemble.rewrite` 日志新增 `tools=N` 字段：
+  `tools=0` / `tools=-1` 就是「这一轮没有可用工具」，一眼可查。
+
+### 验收
+
+- `test/assembly-tools.test.mjs`（新增，4 checks）：原版 rc.5 打上补丁后仍带 tools、
+  旧形态能迁移、幂等、`tools` 局部变量没被删。
+- `test/patches.test.mjs` 11 checks、`test/chatml-shell.test.mjs` 8 checks 无回归。
+- 真机验证：重启 DSH 后新会话的 `request/header` 里 **tools = 38 个**，
+  模型连续 3 次真实 `pwsh` 工具调用全部成功（`pwd` 输出 `/d/NLG-A6/Documents/MiniMax/1210p`），
+  不再出现 `<|minimax|>` 文本协议。
+
+### 顺带说明：1.1.72-dsh022rc5.2 的 ChatML 修复
+
+`.2` 修的是另一个问题（注入文本里的 `<|im_start|>system:<project_instructions>` 封壳泄漏到
+`params.system`，让模型误判多了一轮 system 消息）。那个修复本身是对的、也保留，
+但它**不是**工具调用失效的主因 —— 主因是上面的 `tools` 丢失。
+
+---
+
 # dsh-purge `1.1.72-dsh022rc5.2` — ChatML 封壳修复版
 
 ## 1.1.72-dsh022rc5.2
