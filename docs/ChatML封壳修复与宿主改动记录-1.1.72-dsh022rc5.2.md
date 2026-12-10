@@ -103,8 +103,12 @@ DSH 的两条协议路径处理不一致：
 
 ### 3.3 插件安装副本（`C:\Users\NLG-A6\.dsh\profiles\desktop\node_modules\dsh-purge`）
 
-- 改动：同步 `lib/core.js`、`lib/identity.js`、`lib/index.js`、`package.json`、
-  `test/chatml-shell.test.mjs`、`CHANGELOG.md`、`README.md` 与本记录文档；
+- 改动：把仓库整棵树同步进装机副本（`lib` / `bin` / `docs` / `presets` / `skills` / `scripts` / `test`
+  以及 `client.js`、`cordis.patch.yml`、`package.json`、`README.md`、`LICENSE`、`screenshots.json`）；
+- 顺带补齐发布包里缺的两个仓库文件：`skills/redteam/unauth-exploit.md`、`scripts/redteam-setup.sh`
+  （`.1` 的 tarball 早于这两个文件入库，DSH 里加载不到这两个技能/脚本）；
+- 比对方式：忽略换行符差异后，装机副本与仓库逐文件一致（仅多出仓库自有的
+  `release-notes.md`、`upstream-README*.md`、`test/` 等非发布文件）；
 - 回滚：用仓库 `1.1.72-dsh022rc5.1` 的同名文件覆盖，或重新安装官方发行包。
 
 ### 3.4 插件状态戳（`C:\Users\NLG-A6\.dsh\dsh-purge\`）
@@ -115,6 +119,17 @@ DSH 的两条协议路径处理不一致：
 - 原因：不改的话插件下次启动会认为"版本落后"，把已经打好的补丁重打一遍并触发一次多余重启；
 - 备份：同目录 `*.bak-<时间戳>`；
 - 回滚：把 `*.bak-<时间戳>` 复制回原名即可。
+
+### 3.5 profile 清单仍钉在 `.1` 的 tarball（`C:\Users\NLG-A6\.dsh\profiles\desktop\package.json`）
+
+- 现状：`dependencies.dsh-purge` 仍指向
+  `https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.1.72-dsh022rc5.1/dsh-purge-1.1.72-dsh022rc5.1.tgz`，
+  `pnpm-lock.yaml` 里也钉着同一个 tarball；
+- **不改的后果**：DSH 启动时不会重跑 pnpm（实测插件文件在 12-10 23:10 那次重启后仍保持 12-05 的时间戳，
+  证明没有开机重装），所以现装机副本不会被覆盖；但**一旦在 DSH 插件页点「更新插件」**，
+  pnpm 会重新拉取 `.1` 的 tarball，把本次修复覆盖掉；
+- 建议的长期修法：把 `v1.1.72-dsh022rc5.2` 的发行包发布到私有仓库，再把清单改成 `.2` 的 URL；
+- 临时兜底：更新后按本文件第 3.3 节重新同步一次装机副本。
 
 ---
 
@@ -127,6 +142,18 @@ DSH 的两条协议路径处理不一致：
 | 宿主补丁层（#93） | 需要（宿主 JS 在进程启动时加载） |
 
 结论：**本次改动重启一次即可全部生效**；之后「改注入正文 / 开关注入内容」不再需要重启。
+
+### 4.1 本次实际重启（2026-12-11 04:03）
+
+走插件自带的重启通道 `desktop.restartOfficialHarness({ exe, requireClean:false })`
+（不是外部强杀，避免官方那个「dsh desktop host stopped」崩溃弹窗）：
+
+- 引擎：`wscript`；日志 `%TEMP%\dsh-purge-official-restart.log` 记录
+  `begin → clean markers ok → pids 17768,22904,27504,11024,22460,8288 → left 0 → asar already absent → started`；
+- 旧进程 6 个全部退出，新实例主进程 pid 24252（子进程：gpu / renderer / network / desktop-host）；
+- 重启后插件自检：`applied.json` 被插件自己重写为 `1.1.72-dsh022rc5.2`（04:03:33），
+  `dsh-purge-desktop.log` 出现 `[boot] enabled=true surface=desktop`（04:03:28）；
+- 重启后落盘注入文件仍是剔壳版（21759 字节，首行 `[MODE: SANDBOX — STABLE]`），未被默认槽覆盖回去。
 
 ---
 
