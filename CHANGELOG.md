@@ -1,3 +1,64 @@
+# dsh-purge `1.1.72-dsh022rc5.2` — ChatML 封壳修复版
+
+## 1.1.72-dsh022rc5.2
+
+修复「开启本插件后模型工具调用大面积失效」的故障。宿主目标不变，仍是 **0.2.2-rc.5**。
+
+### 现象
+
+插件开启后，模型开始**用 ChatML 文本而不是原生工具块**发起调用，宿主解析不到：
+
+- 工具名对不上：`UNKNOWN_TOOL`（模型臆造 `functions.shell` / `functions.bash` / `functions.copy_file` 等前缀名）；
+- 参数形状错：`INVALID_ARGS`；
+- 输出半截断：`EMPTY_RESPONSE`（`stopReason:"stop"` 但 `blocks:[]`，`outputTokens` 非 0）。
+
+统计口径：跨全部会话，`EMPTY_RESPONSE` / `UNKNOWN_TOOL` **只出现在插件开启后的三个会话**，此前所有会话均为 0。
+
+### 根因
+
+破甲注入文本默认带 ChatML 封壳（首行 `<|im_start|>system:<project_instructions>`）。
+DSH 的 Anthropic 兼容路径（`pi-ai/dist/api/anthropic-messages.js`）**不翻译**这些标记，
+会原样写进 `params.system`；`openai-completions` 路径（#90）本来就剥，Anthropic 路径没有。
+
+模型读到字面量 `<|im_start|>system:` 后，把整段提示当成"又一轮 system 消息"，
+于是改用 ChatML 风格的工具调用文本发给宿主，宿主按 Anthropic `tool_use` 块解析不到 → 上述三类错误。
+
+工具声明链路本身是好的，已逐层核实：`dsh-agent-loop` → `options.tools` →
+`pi-ai` 的 `toolsOf(options)` / `piContext()` → `normalizeContext()` →
+`createInitialSystemMessage()` → `getCurrentTools()` → `params.tools`。
+**工具声明不依赖 system 消息**，所以 #89（`SYSTEM_FIELD_EXTRACT`）不会丢工具，无需改动。
+
+### 修复
+
+1. **插件侧剥壳（主修复）**：`lib/identity.js` 新增 `stripChatmlShell()`，在注入汇流点
+   （`collectInjectText`）对 fallback 文本与 `dsh-purge` 段统一剥一次，
+   `rewritePromptAssembly()` 收尾再兜底剥一次（覆盖宿主旧 persona 段、用户规则段里手写的封壳）。
+   - 一处修好所有协议路径（anthropic-messages / openai-completions / deepseek 官方通道）；
+   - 少改宿主文件 → 后续 DSH 升级时这块不容易再次失配；
+   - 剥壳后正文逐字不变，破甲效果不变；
+   - `tools` 原样透传，不受本改动影响。
+2. **宿主侧兜底（新补丁 #93 `ANTHROPIC_CHATML_SHELL_STRIPPED`）**：`pi-ai-anthropic-messages`
+   的 `params.system` 补上剥壳，与 #90 的 openai 路径对齐。#93 用**独立标记**
+   `[dsh-purge-93] strip chatml shell`，否则会被 #91 的 `skipIfMarked` 整体跳过
+   （#91 命中 `[dsh-purge-91] native params.system` 后不再执行）。
+3. **落盘注入文件剔壳（免重启）**：`$DSH_HOME/prompt-inject.md` 的封壳已在落盘时去掉，
+   插件运行时按 mtime 热读该文件，因此**不重启客户端**也能立刻拿到无封壳的注入。
+
+### 验收
+
+- `node --test test/patches.test.mjs` → 11 checks passed（基线未回归）；
+- `node --test test/chatml-shell.test.mjs` → 8 checks passed（新增，覆盖剥壳、幂等、
+  组装无残留、正文只出现一次、tools 不被改、#93 匹配且幂等）；
+- 真机 `prompt-inject.md` 走 `rewritePromptAssembly`：`im_start` / `project_instructions` /
+  `im_end` 残留均为 false，正文（"小码酱"）与工具名（`read`）都保留；
+- #93 在真机宿主文件上匹配成功、二次应用 `changed:false`（幂等）。
+
+### 记录
+
+项目外改动与回滚方式见 [docs/ChatML封壳修复与宿主改动记录-1.1.72-dsh022rc5.2.md](docs/ChatML封壳修复与宿主改动记录-1.1.72-dsh022rc5.2.md)。
+
+---
+
 # dsh-purge `1.1.72-dsh022rc5.1` — DSH 0.2.2-rc.5 适配版
 
 ## 1.1.72-dsh022rc5.1
