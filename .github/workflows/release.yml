@@ -23,13 +23,13 @@ jobs:
         run: |
           node --check lib/index.js
           node --check lib/core.js
+          node --check lib/settings-namespace.js
+          node --check client.js
           node --input-type=module -e "import('./lib/identity.js')"
 
       - name: Offline tests
         run: |
-          node test/identity.test.mjs
-          node test/patches.test.mjs
-          node test/official-update.test.mjs
+          for f in test/*.test.mjs; do node "$f"; done
 
       - name: Build tarball
         run: |
