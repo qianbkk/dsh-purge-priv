@@ -4,14 +4,14 @@
 > 本仓库为个人自用维护分支，基于 [evilevil/dsh-purge-021rc2](https://github.com/evilevil/dsh-purge-021rc2) 与原作者小杨 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 构建。
 > 完整保留原版全部 23 项红队技能、提示词注入与补丁功能，并重点修复了 Windows 桌面端官方更新时因目录句柄占用导致的 WinError 32 升级失效问题。
 
-- 版本：`1.1.72-dsh022rc5.4`
+- 版本：`1.1.73`
 - 适配：`@deepseek-ai/dsh` / `dsh-base` **0.2.2-rc.5**（Windows / macOS）
 - 基线：0.2.1-rc.3 / 0.2.0-rc.2 仍可用（锚点均为多形态，向后兼容）
 - 许可：MIT（上游原作者：小杨 / YuJunZhiXue，0.2.1 适配：evilevil）
 
 ## 管理面在 DSH 设置里
 
-`1.1.72-dsh022rc5.4` 起，DSH「设置」左栏多出 **dsh-purge** 一项：
+`1.1.73` 起，DSH「设置」左栏多出 **dsh-purge** 一项：
 
 - 五个开关：启用破甲注入 / 剥离 Mnemon 消息 / 能力协议段 / 详细日志 / 启动时自动打补丁；
 - 状态区：插件版本、已应用补丁数、待应用补丁数；
@@ -80,7 +80,7 @@ curl -fsSL https://raw.githubusercontent.com/evilevil/dsh-purge-021rc2/main/scri
 ### 方式二：手动
 
 ```sh
-V=1.1.72-dsh022rc5.4
+V=1.1.73
 curl -fsSLO https://github.com/evilevil/dsh-purge-021rc2/releases/download/v$V/dsh-purge-$V.tgz
 curl -fsSLO https://github.com/evilevil/dsh-purge-021rc2/releases/download/v$V/SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
@@ -92,7 +92,7 @@ tar xzf dsh-purge-$V.tgz -C "$DSH_HOME/profiles/web/node_modules/dsh-purge" --st
 ### 方式三：写进 profile 依赖
 
 ```json
-"dsh-purge": "https://github.com/evilevil/dsh-purge-021rc2/releases/download/v1.1.72-dsh021rc2.4/dsh-purge-1.1.72-dsh022rc5.4.tgz"
+"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.1.73/dsh-purge-1.1.73.tgz"
 ```
 
 ## 装完怎么用
