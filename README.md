@@ -4,8 +4,8 @@
 > 本仓库为个人自用维护分支，基于 [evilevil/dsh-purge-021rc2](https://github.com/evilevil/dsh-purge-021rc2) 与原作者小杨 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 构建。
 > 主分支只保留**提示词注入**能力；宿主补丁与红队演练台的完整版保留在分支 `full/0.2.2-rc.5`。
 
-- 版本：`1.2.0`
-- 适配：`@deepseek-ai/dsh` / `dsh-base` **0.3.0-rc.4**（Windows 桌面端已真机验证）
+- 版本：`1.2.2`
+- 适配：`@deepseek-ai/dsh` / `dsh-base` **0.3.0-rc.5**（Windows 桌面端已真机验证：宿主升级后注入不失效）
 - 许可：MIT（上游原作者：小杨 / YuJunZhiXue，0.2.1 适配：evilevil）
 
 ## 两种形态
