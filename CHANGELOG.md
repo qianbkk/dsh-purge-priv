@@ -1,3 +1,49 @@
+# dsh-purge `1.2.1` — 修开关优先级：base 层不再被默认值盖掉
+
+## 1.2.1
+
+`1.2.0` 的注入模式有一个开关优先级的 bug：`cordis.patch.yml` 里写的 base 层配置
+（比如 `enabled: false`）**完全不生效**。这一版修掉，并补上回归测试。
+
+### 根因
+
+`readSettings()` 在 `settings.json` 不存在时返回的是「内置默认值」，而不是「用户没写过」。
+于是合并顺序变成：
+
+```
+默认值(=用户值) > base 层 > 默认值
+```
+
+默认值把 base 层压住了 —— 管理员在 `cordis.patch.yml` 里写 `enabled: false`，
+插件照旧注入。语义上应该是：
+
+```
+内置默认值 < base 层(cordis.patch.yml) < 用户层(settings.json)
+```
+
+### 改动
+
+- `lib/settings.js`
+  - 新增 `explicitSettings()`：只取用户**显式写过**的布尔字段。
+  - `readSettings()` 改为返回显式字段：文件不存在 → `{}`；文件坏了 → `{}`
+    （不再回落默认值，避免默认值反过来压住 base 层）。
+  - `writeSettings()` 落盘时写全四个字段（没写的用默认值补齐），
+    避免"用户只改一个开关、其它三个变成隐式 undefined"。
+- `lib/index.js`：`/purge settings` 改为**只看不写**。
+  原来它会调 `writeSettings(home, {})` 把当前生效值固化成"用户值"，
+  跑一次之后 base 层就再也改不动了。
+- `test/settings.test.mjs`（新增，5 项）：base 层生效、用户层压过 base 层、
+  `explicitSettings` 白名单、写入读回完整四字段、文件损坏不阻断。
+
+### 验证
+
+- `node test/settings.test.mjs` → 5 checks passed
+- `node test/identity.test.mjs` → 5 checks passed
+- `node test/chatml-shell.test.mjs` → 7 checks passed
+- `node scripts/check-host.mjs` → 全绿
+
+---
+
 # dsh-purge `1.2.0` — 主分支改造为注入模式（inject-only）
 
 ## 1.2.0
