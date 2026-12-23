@@ -22,10 +22,16 @@ jobs:
       - name: Syntax check
         run: |
           node --check lib/index.js
-          node --check lib/core.js
-          node --check lib/settings-namespace.js
+          node --check lib/mode.js
+          node --check lib/settings.js
+          node --check lib/rules.js
+          node --check lib/inject/env.js
+          node --check lib/inject/identity.js
+          node --check lib/inject/capability-protocol.js
+          node --check lib/inject/mnemon-settings.js
           node --check client.js
-          node --input-type=module -e "import('./lib/identity.js')"
+          node --check bin/dsh-purge.js
+          node --input-type=module -e "import('./lib/inject/identity.js')"
 
       - name: Offline tests
         run: |

@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge",
-  "version": "1.1.73",
-  "description": "DeepSeek Harness 破甲（自用维护版）：以 evilevil 0.2.1-rc.2 与小杨 1.1.72 为基座，修复官方桌面更新交接 WinError 32 目录占用锁与 NSIS runtime junction 掏空问题，修复应用后重启弹 host stopped 崩溃对话框问题，保留全部红队技能与补丁功能。",
+  "version": "1.2.0",
+  "description": "DeepSeek Harness 破甲插件（注入模式）：只向 system 提示词注入内容，不修改宿主任何文件，宿主升级后依然可用。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -9,10 +9,6 @@
       "default": "./lib/index.js"
     },
     "./client": "./client.js",
-    "./redteam": "./lib/redteam/index.js",
-    "./redteam/store": "./lib/redteam/store.js",
-    "./redteam/ui": "./lib/redteam/ui.js",
-    "./redteam/tools": "./lib/redteam/tools.js",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -21,37 +17,31 @@
   "files": [
     "lib",
     "!lib/default-prompt-inject.md",
+    "!lib/default-prompt-inject.md.bak",
+    "!lib/default-prompt-inject.en.md",
+    "!lib/default-prompt-inject.zh.md",
     "bin",
     "docs",
-    "presets",
-    "skills",
     "scripts",
     "client.js",
     "cordis.patch.yml",
     "screenshots.json",
     "README.md",
-    "README.zh-CN.md",
-    "README.en.md",
     "LICENSE"
   ],
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
-    "build:client": "node scripts/build-client.mjs"
+    "check": "node scripts/check-host.mjs"
   },
   "license": "MIT",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "dsh-plugins",
-    "网络安全",
-    "红队评测",
-    "llm-security",
-    "harness-security",
-    "deepseek-harness",
-    "red-team",
+    "prompt-injection",
+    "system-prompt",
     "instructions",
     "rules",
-    "prompt-eval",
     "agent"
   ],
   "repository": {
@@ -78,7 +68,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.1.73/dsh-purge-1.1.73.tgz",
+      "tarball": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.0/dsh-purge-1.2.0.tgz",
       "zip": "https://github.com/qianbkk/dsh-purge-priv/archive/refs/heads/main.zip",
       "git": "https://github.com/qianbkk/dsh-purge-priv.git"
     }
@@ -92,7 +82,7 @@
   "engines": {
     "node": ">=18"
   },
-  "dshTarget": "0.2.2-rc.5",
+  "dshTarget": "0.3.0-rc.4",
   "contributors": [
     {
       "name": "小杨 (YuJunZhiXue)",

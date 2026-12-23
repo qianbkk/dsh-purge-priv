@@ -1,3 +1,72 @@
+# dsh-purge `1.2.0` — 主分支改造为注入模式（inject-only）
+
+## 1.2.0
+
+主分支从「宿主补丁 + 演练台」大改成**纯注入**形态：**不修改宿主任何文件**，只向 system
+提示词注入内容。宿主补丁 + 红队演练台的完整版保留在分支 **`full/0.2.2-rc.5`**。
+
+宿主适配目标同步更新为 **`@deepseek-ai/dsh` 0.3.0-rc.4**（Windows 桌面端真机验证）。
+
+### 为什么改
+
+0.3.0 宿主把 `settings.register()` 删了，改成由插件自己导出 `Config` schema 派生设置页表单：
+要求有 `.volatile()` 字段、且插件条目 id 落在宿主的 include 树下并全局唯一。
+dsh-purge 是以 profile **bundle** 方式安装的，它的 `cordis.patch.yml` 里没有对应条目，
+走宿主设置通道的路径既脆弱又会随宿主实现漂移。
+
+而宿主补丁的致命点是：DSH 一升级，87 条补丁的锚点全部落空，整个插件功能归零
+（0.2.2-rc.5 → 0.3.0-rc.4 就是这个下场）。注入模式的价值就是**宿主升级后依然能用**。
+
+### 本版改动
+
+- **新增 `lib/mode.js`**：模式概念。`inject-only`（主分支，`touchesHost: false`）与
+  `full`（full 分支，`touchesHost: true`）显式区分，在 `--status`、`/dsh-purge/status`、
+  `scripts/check-host.mjs` 三处暴露。
+- **新增 `lib/settings.js`**：开关自建存储，写在 `$DSH_HOME/dsh-purge/settings.json`。
+  四个开关 `enabled` / `stripMnemon` / `capabilityProtocol` / `verbose`；
+  `cordis.patch.yml` 里的 config 只当 base 层，用户值以本文件为准（单一写入者）。
+  每轮组装读一次磁盘 → **改开关下一轮即生效，不必重启客户端**。
+- **重写 `lib/index.js`**（44 KB）：注入版入口。日志写 `%TEMP%\dsh-purge-desktop.log`；
+  提示词 section 注册 + assemble guard 兜底 + 400ms 心跳重刷；session/preset/pre-step 钩子；
+  `/purge` 与 `/rules` 命令；HTTP 路由 `/dsh-purge/status`、`/dsh-purge/settings`、
+  `/dsh-purge/override`、`/dsh-purge/rules`（含同源校验）。
+- **重写 `client.js`**（522 KB → 13 KB）：设置页只保留 dsh-purge 分区（order 30）——
+  提示词正文编辑、四个开关、模式与状态、规则列表。不再在宿主 bundle 上打补丁。
+- **新增 `lib/inject/`**：`env.js`（原子写 / 主目录定位 / 覆盖状态 / 正文落盘）、
+  `identity.js`（原 `lib/identity.js`）、`capability-protocol.js`、`mnemon-settings.js`。
+  **拆分的硬边界**：凡是"会写宿主文件"的函数一律不进 `lib/inject/`。
+- **重写 `bin/dsh-purge.js`**：只保留 `--status` / `--edit` / `--help`（去掉 apply/revert/uninstall）。
+- **重写 `scripts/check-host.mjs`**：改为注入模式体检（主目录 / 模式 / 注入正文 / 开关存储 /
+  规则集 / 插件入口 / 版本），支持 `--json`。
+- **精简 `cordis.patch.yml`**：只留 `system-prompt` 关闭 harness identity + `dsh-purge` 注入条目
+  与四个 base 开关；删掉红队 store/ui 三个条目。
+- **删除**（完整版专属，保留在 full 分支）：`lib/redteam/**`、`lib/core.js`、`lib/host.js`、
+  `lib/desktop.js`、`lib/web.js`、`lib/extract-asar.js`、`lib/hide-console.js`、
+  `lib/hooks-deny.js`、`lib/host-clean.js`、`lib/official-update.js`、`lib/restart-*.js`、
+  `lib/uninstall*.js`、`lib/settle-policy.js`、`lib/phase1-keep.js`、`lib/drill-grant.js`、
+  `lib/preset-default.js`、`lib/net-scope.js`、`lib/rewind.js`、`lib/continue-retry.js`、
+  `lib/update.js`、`lib/zip-extract.js`、`lib/settings-namespace.js`、`lib/skills.js`、
+  `presets/redteam/**`、`skills/redteam/**` 及相关脚本与测试。
+- **CI** 语法检查改为 `lib/index.js` / `lib/mode.js` / `lib/settings.js` / `lib/rules.js` /
+  `lib/inject/*.js` / `client.js` / `bin/dsh-purge.js`。
+- **README 重写**：双形态对照表、主分支定位、注入链路说明。
+
+### 验证
+
+- `node test/identity.test.mjs` → 5 checks passed
+- `node test/chatml-shell.test.mjs` → 7 checks passed
+- `node scripts/check-host.mjs` → 全绿（主目录 `C:\Users\NLG-A6\.dsh`、注入模式、
+  注入正文 21759 字、规则集 0 条无激活）
+- 真机（DSH 0.3.0-rc.4 / Windows 桌面端）：日志出现
+  `[inject.read] rawBytes=…` 与 `[assemble.rewrite] injectHead=true folded=true tools=…`
+
+### 迁移提示
+
+- 想继续用完整版：`git checkout full/0.2.2-rc.5`，或直接装该分支的 tarball。
+- 主分支不再提供"应用补丁 / 还原补丁"，`cordis.patch.yml` 只是 bundle 声明，不再改宿主。
+
+---
+
 # dsh-purge `1.1.73` — 管理面进 DSH 设置页
 
 ## 1.1.73
