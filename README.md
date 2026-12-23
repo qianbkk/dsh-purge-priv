@@ -58,7 +58,7 @@ scripts/check-host.mjs        注入模式体检
 写进 profile 依赖（推荐）：
 
 ```json
-"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.0/dsh-purge-1.2.0.tgz"
+"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.2/dsh-purge-1.2.2.tgz"
 ```
 
 或直接解包到 `$DSH_HOME/profiles/<profile>/node_modules/dsh-purge`。
@@ -91,7 +91,9 @@ node bin/dsh-purge.js --status  # 运行时状态
 
 ## 已知限制
 
-- 主分支只保证 **0.3.0-rc.4** 的注入链路；更高版本需重跑 `scripts/check-host.mjs` 确认。
+- 真机验证过的宿主版本：**0.3.0-rc.4 / 0.3.0-rc.5**（Windows 桌面端）。
+  rc.4 → rc.5 的官方升级实测中，插件**零改动继续生效**（注入 21759 字、设置页正常、模型仍是注入人格）。
+  更高版本请重跑 `scripts/check-host.mjs` 确认。
 - 宿主若改名 `systemPrompt` / `tools` 两个注入点，或改掉组装钩子的形状，注入会静默失效——
   `scripts/check-host.mjs` 会报出来。
 - 本仓库不提供官方背书，使用风险自负；破甲类插件请只在自有环境做安全研究。

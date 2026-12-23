@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { sealSlot } from "../lib/table-key.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const src = path.join(root, "lib", "default-prompt-inject.md");
+// 出厂默认正文的中文源文件（英文版是 .en.md）。
+// 运行时只读加密槽 lib/asset-table.js，这个脚本负责把源文件重新封进槽里。
+const src = path.join(root, "lib", "default-prompt-inject.zh.md");
 const dest = path.join(root, "lib", "asset-table.js");
 
 if (!fs.existsSync(src)) {
