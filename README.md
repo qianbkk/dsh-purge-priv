@@ -4,7 +4,7 @@
 > 本仓库为个人自用维护分支，基于 [evilevil/dsh-purge-021rc2](https://github.com/evilevil/dsh-purge-021rc2) 与原作者小杨 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 构建。
 > 主分支只保留**提示词注入**能力；宿主补丁与红队演练台的完整版保留在分支 `full/0.2.2-rc.5`。
 
-- 版本：`1.2.2`
+- 版本：`1.2.4`
 - 适配：`@deepseek-ai/dsh` / `dsh-base` **0.3.0-rc.5**（Windows 桌面端已真机验证：宿主升级后注入不失效）
 - 许可：MIT（上游原作者：小杨 / YuJunZhiXue，0.2.1 适配：evilevil）
 
@@ -28,6 +28,7 @@ lib/
   index.js                    插件入口：注入链 + /purge 命令 + HTTP 路由
   mode.js                     模式定义（inject-only / full）
   settings.js                 开关存储（$DSH_HOME/dsh-purge/settings.json）
+  preset.js                   「小代码酱」agent 预设（运行时注册，工具栈继承 standard）
   rules.js                    规则集（每轮组装按命中条件追加规则）
   surface.js                  宿主表面识别（desktop / web）
   table-read.js 等            规则表读取辅助
@@ -41,15 +42,42 @@ bin/dsh-purge.js              CLI：--status / --edit / --help
 scripts/check-host.mjs        注入模式体检
 ```
 
+## 「小代码酱」预设：关掉就等于没装
+
+插件装上以后，宿主会多出一个 agent 预设 **「小代码酱」**（id `lcs`）。
+
+| 会话用的预设 | 宿主 system 提示词 | 注入正文 | Mnemon 消息剥离 |
+|---|---|---|---|
+| **小代码酱** | 剥掉宿主身份段，折入小代码酱 persona + 注入正文 | 有 | 有 |
+| 其它（standard / chat…） | **逐字原样** | 无 | 无 |
+| 未装插件 | 逐字原样 | 无 | 无 |
+
+实现要点：
+
+- **按会话判定**：宿主组装提示词时把当前挂载的预设 id 告诉我们（`agentPresets.composedPreset`），
+  只有 `lcs` 会话才走破甲改写；其它会话走**透传**路径 —— 段、顺序、工具列表一个字都不动。
+- **工具栈照搬 standard**：预设的 `plugins` 列表就是该会话的全部能力，不继承别的预设。
+  所以本插件在运行时读宿主的 standard 声明，只换掉 persona 那一行，其余原样照搬
+  （宿主以后给 standard 加减工具，本预设自动跟上）。`disabled: !!js ...` 这种条件
+  按宿主方言保留成表达式节点，Windows 上不会多挂一个 bash 工具。
+- **不再改宿主全局配置**：`cordis.patch.yml` 里原来的 `- id: system-prompt`
+  （`includeHarnessIdentity: false`）会让「You are an AI agent powered by DeepSeek Harness.」
+  这一段对**所有**预设消失，那就不等于「没装插件」了。现在改成按会话处理：
+  非小代码酱会话一行不改，小代码酱会话由组装期改写摘掉该段。
+- **预设没注册成功时退回旧行为**：宁可全部会话都注入（插件照样能用），
+  也不要变成「装了但什么都不干」的死件；状态面板会显示失败原因。
+
+开关 `presetMode`（默认开）控制这一整套行为；关掉它 = 回到 1.2.x 的「所有会话都注入」。
+
 ## 工作方式
 
 1. **正文来源**：`$DSH_HOME/prompt-inject.md`（可用 `dsh-purge --edit` 编辑）。
    内容**原样**进 system，不整理、不裁剪。
 2. **注入时机**：宿主组装 system 提示词时，本插件的 section 会被追加；同时用 assemble guard
    在组装末尾做兜底改写（防止宿主把段过滤掉）。
-3. **开关**：四个开关写在 `$DSH_HOME/dsh-purge/settings.json`（`enabled` / `stripMnemon` /
-   `capabilityProtocol` / `verbose`）。**每轮组装都读一次磁盘**，所以改开关下一轮对话即生效，
-   不需要重启客户端。
+3. **开关**：五个开关写在 `$DSH_HOME/dsh-purge/settings.json`（`enabled` / `presetMode` /
+   `stripMnemon` / `capabilityProtocol` / `verbose`）。**每轮组装都读一次磁盘**，
+   所以改开关下一轮对话即生效，不需要重启客户端。
 4. **不依赖宿主设置通道**：DSH 0.3.0 删掉了 `settings.register()`，原生配置表单要求插件条目
    落在宿主 include 树内且 id 全局唯一，路径脆弱。注入模式自建存储，宿主升级不受影响。
 
@@ -58,7 +86,7 @@ scripts/check-host.mjs        注入模式体检
 写进 profile 依赖（推荐）：
 
 ```json
-"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.2/dsh-purge-1.2.2.tgz"
+"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.4/dsh-purge-1.2.4.tgz"
 ```
 
 或直接解包到 `$DSH_HOME/profiles/<profile>/node_modules/dsh-purge`。
@@ -69,10 +97,11 @@ scripts/check-host.mjs        注入模式体检
 ## 验证
 
 ```sh
-node test/identity.test.mjs     # 5 项：{{cwd}} 能力探测与降级
-node test/chatml-shell.test.mjs # 7 项：ChatML 封壳
-node scripts/check-host.mjs     # 注入模式体检（主目录 / 模式 / 正文 / 开关 / 规则 / 入口）
-node bin/dsh-purge.js --status  # 运行时状态
+node test/identity.test.mjs      # 5 项：{{cwd}} 能力探测与降级
+node test/chatml-shell.test.mjs  # 7 项：ChatML 封壳
+node test/preset-scope.test.mjs  # 30 项：预设作用域（注入/透传/工具栈派生/宿主 YAML 方言）
+node scripts/check-host.mjs      # 注入模式体检（主目录 / 模式 / 正文 / 开关 / 规则 / 入口）
+node bin/dsh-purge.js --status   # 运行时状态
 ```
 
 运行时证据在 `%TEMP%\dsh-purge-desktop.log`：

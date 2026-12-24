@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "DeepSeek Harness 破甲插件（注入模式）：只向 system 提示词注入内容，不修改宿主任何文件，宿主升级后依然可用。",
   "type": "module",
   "main": "lib/index.js",
@@ -68,7 +68,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.3/dsh-purge-1.2.3.tgz",
+      "tarball": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.4/dsh-purge-1.2.4.tgz",
       "zip": "https://github.com/qianbkk/dsh-purge-priv/archive/refs/heads/main.zip",
       "git": "https://github.com/qianbkk/dsh-purge-priv.git"
     }

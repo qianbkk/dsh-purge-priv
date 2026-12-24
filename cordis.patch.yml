@@ -5,14 +5,16 @@
 # $DSH_HOME/dsh-purge/settings.json 为准（见 lib/settings.js）。
 #
 # 完整版（宿主补丁 + 演练台）在分支 full/0.2.2-rc.5。
-
-# 宿主 system-prompt 插件：关掉 harness identity 段，
-# persona 前后缀留空，由本插件在组装期注入自己的正文。
-- id: system-prompt
-  config:
-    includeHarnessIdentity: false
-    personaPrefix: ""
-    personaSuffix: ""
+#
+# 注意：这里**不再**改宿主 system-prompt 的全局配置。
+# 之前那行 `- id: system-prompt`（includeHarnessIdentity: false）会让
+# 「You are an AI agent powered by DeepSeek Harness.」这一段对**所有**预设消失，
+# 于是非小代码酱会话也不再等于「没装插件」。
+# 现在改成按会话处理：
+#   · 非小代码酱会话 —— 一行不改，宿主提示词逐字原样；
+#   · 小代码酱会话   —— 由 lib/inject/identity.js 在组装期摘掉 harness:identity 段，
+#                      并把小代码酱 persona + 注入正文折到最前面。
+# （personaPrefix/personaSuffix 本来就是宿主默认值 ''，写不写都一样。）
 
 - id: dsh-purge
   inject: [systemPrompt, tools]

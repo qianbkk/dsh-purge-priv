@@ -1,3 +1,90 @@
+# dsh-purge `1.2.4` — 「小代码酱」agent 预设：关掉就等于没装
+
+## 1.2.4
+
+这一版的唯一目标：**让「关掉插件」在体感上等于「没装插件」**。
+
+之前的 1.2.x 有两处做不到这件事：
+
+1. 插件常驻进程里，`enabled` 关掉后，组装期**仍然**无条件剥宿主 persona
+   （`identity.js` 的 `stripHarnessPersona` / `overlayOfficialIdentity` / ChatML 剥离都不看开关）。
+2. `cordis.patch.yml` 里那行 `- id: system-prompt`（`includeHarnessIdentity: false`）
+   是 **profile 层全局配置**，会让「You are an AI agent powered by DeepSeek Harness.」
+   这一段对**所有**预设消失 —— 别的预设会话也不再等于宿主原样。
+
+### 1. 新增「小代码酱」agent 预设
+
+插件装上后，宿主预设列表里多一个 **「小代码酱」**（id `lcs`）。
+
+| 会话用的预设 | 宿主 system 提示词 | 注入正文 | Mnemon 剥离 |
+|---|---|---|---|
+| **小代码酱** | 剥宿主身份段，折入小代码酱 persona + 注入正文 | 有 | 有 |
+| 其它（standard / chat…） | **逐字原样** | 无 | 无 |
+| 未装插件 | 逐字原样 | 无 | 无 |
+
+- **按会话判定**：宿主在组装时告诉我们这一轮挂的是哪个预设
+  （`agentPresets.composedPreset(ctx)`），只有 `lcs` 才走破甲改写；
+  其它会话走**透传**路径：段、顺序、工具列表一个字不动。
+  透传时只摘掉插件自己注册的两类段（`dsh-purge*` / `dshpg-*`）—— 它们是全局注册的，
+  不摘会漏进宿主 system。
+- **工具栈继承 standard**：宿主的预设**不继承**别的预设，预设的 `plugins` 列表就是
+  该会话的全部能力。所以本插件在运行时读宿主的 standard 声明，只把 persona 那一行的
+  prefix 换成小代码酱人格，其余 23 行原样照搬 —— 宿主以后给 standard 加减工具，
+  本预设自动跟上（实测：24 行插件 / 30 个功能行与 standard 完全一致）。
+
+### 2. 工具栈派生踩到的坑：宿主 YAML 方言
+
+宿主的 Include/Loader 用 `yaml` v2（core schema）读配置，`!!js <表达式>` 是一个
+`{ __jsExpr }` 表达式节点，由**拥有它的那条 Loader 条目**自己求值。
+直接用 js-yaml 读 `readDocument("standard")` 的文本会直接抛
+`unknown tag !<tag:yaml.org,2002:js>` —— 于是工具栈派生不出来，预设注册不上。
+
+修法：js-yaml 侧注册同名的自定义 Type，把 `!!js` 读成 `{ __jsExpr }`。
+已用宿主同款 yaml v2 做过 round-trip 验证（两份样本：模拟 `readDocument` 的输出 +
+宿主自己写的 `standard.patch.yml` 原文），24 行逐行一致，`!!js` 保持表达式节点。
+
+派生有两个来源，先私有后公开：注册表内部已解析的条目 → `readDocument()` 的 YAML 文本。
+
+### 3. 去掉全局 system-prompt 覆盖，改成按会话处理
+
+`cordis.patch.yml` 里的 `- id: system-prompt` 整块删除。
+`personaPrefix` / `personaSuffix` 本来就是宿主默认值 `''`（写了等于没写）；
+`includeHarnessIdentity: false` 则是那个「所有预设都被影响」的元凶。
+
+现在由组装期按会话处理：小代码酱会话在改写时摘掉 `harness:identity` 段
+（`identity.js` 里本来就有一句 `stripHarnessPersona` 兜底），
+其它会话这一段原样保留 —— 和没装插件时一模一样。
+
+### 4. Mnemon 消息剥离也按预设分流
+
+`agent/pre-step` 事件带 `{ agent, messages, step, signal }`，
+据此能拿到会话挂的预设。非小代码酱会话不再剥历史里的 Mnemon 消息。
+
+### 5. 预设注册要等服务就绪
+
+插件 `apply()` 的那一刻 `agentPresets` 服务未必已经挂好（它自己还 inject
+`loader` / `sessionProjections` / `agents`）。改成：先问一次 → 再挂 `ctx.inject` 等服务
+→ 最后每秒重试（最多 30 次）。
+
+**预设没注册成功时退回旧行为**（全部会话都注入）而不是变成死件，
+并在状态面板 / CLI 里显示失败原因。
+
+### 6. 新增 `presetMode` 开关
+
+`$DSH_HOME/dsh-purge/settings.json` 多一个 `presetMode`（默认开）。
+关掉 = 回到 1.2.x 的「所有会话都注入」。
+
+### 验证
+
+```
+node test/settings.test.mjs      # 5 项
+node test/identity.test.mjs      # 5 项
+node test/chatml-shell.test.mjs  # 7 项
+node test/preset-scope.test.mjs  # 30 项（新增）
+```
+
+---
+
 # dsh-purge `1.2.3` — 设置页：侧栏改回 dsh-purge、打开即显示当前注入正文
 
 ## 1.2.3

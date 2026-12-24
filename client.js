@@ -35,9 +35,14 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 		"dshHome": "主目录",
 		"overridePath": "注入文件",
 		"injectBytes": "注入字数",
+		"preset": "预设",
+		"preset.ok": "已注册",
+		"preset.fail": "未注册",
 		"switch": "开关",
 		"switch.enabled": "启用注入",
 		"switch.enabled.hint": "关掉后不再向 system 提示词写任何内容。",
+    "switch.presetMode": "仅预设会话破甲",
+    "switch.presetMode.hint": "开启后只有选了「小代码酱」预设的会话才注入提示词；其他预设不受本插件影响。",
 		"switch.stripMnemon": "剥离 Mnemon 消息",
 		"switch.stripMnemon.hint": "剥掉历史里的 Mnemon 消息块。",
 		"switch.capabilityProtocol": "注入能力协议段",
@@ -75,9 +80,14 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 		"dshHome": "Home",
 		"overridePath": "Prompt file",
 		"injectBytes": "Injected bytes",
+		"preset": "Preset",
+		"preset.ok": "registered",
+		"preset.fail": "not registered",
 		"switch": "Switches",
 		"switch.enabled": "Enable injection",
 		"switch.enabled.hint": "When off, nothing is written to the system prompt.",
+    "switch.presetMode": "Break armor in preset sessions only",
+    "switch.presetMode.hint": "When on, only sessions using the LCS preset get the injected prompt; other presets are unaffected.",
 		"switch.stripMnemon": "Strip Mnemon messages",
 		"switch.stripMnemon.hint": "Removes Mnemon plugin blocks from history.",
 		"switch.capabilityProtocol": "Inject capability protocol",
@@ -188,6 +198,7 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 
 	const SWITCHES = [
 		{ key: "enabled", label: "switch.enabled", hint: "switch.enabled.hint" },
+		{ key: "presetMode", label: "switch.presetMode", hint: "switch.presetMode.hint" },
 		{ key: "stripMnemon", label: "switch.stripMnemon", hint: "switch.stripMnemon.hint" },
 		{ key: "capabilityProtocol", label: "switch.capabilityProtocol", hint: "switch.capabilityProtocol.hint" },
 		{ key: "verbose", label: "switch.verbose", hint: "switch.verbose.hint" },
@@ -352,7 +363,13 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 				metric(t("mode"), modeLabel),
 				metric(t("touchesHost.no"), status ? (status.touches_host ? t("bool.yes") : t("bool.no")) : "-"),
 				metric(t("injectBytes"), String(injectBytes)),
+				metric(t("preset"), status
+					? (status.preset_registered ? `${t("preset.ok")} (${status.preset_rows || 0})` : t("preset.fail"))
+					: "-"),
 			),
+			status && status.preset_error
+				? h("div", { className: "dshp-set-notice is-error" }, t("preset.fail") + ": " + status.preset_error)
+				: null,
 			h("div", { className: "dshp-set-list" }, SWITCHES.map(switchRow)),
 			notice ? h("div", { className: "dshp-set-notice " + (notice.kind === "ok" ? "is-ok" : "is-error") }, notice.text) : null,
 			h("div", { className: "dshp-block" },

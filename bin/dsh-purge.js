@@ -11,6 +11,7 @@ import * as rules from "../lib/rules.js";
 import { currentSettings, readSettings, SETTINGS_DEFAULTS, SETTINGS_KEYS } from "../lib/settings.js";
 import { currentMode, modeInfo, modeTouchesHost } from "../lib/mode.js";
 import { detectSurface } from "../lib/surface.js";
+import { PRESET_ID, PRESET_NAME, readPresetState } from "../lib/preset.js";
 
 const args = process.argv.slice(2);
 
@@ -35,6 +36,24 @@ function printStatus() {
   const inject = rules.resolveInjectText(home);
   out.push("");
   out.push(`  注入来源         ${inject.source}（${inject.text ? `${inject.text.length} 字` : "空 / empty"}）`);
+  // 预设注册状态由宿主进程写在这里，CLI 只是读它。
+  const preset = readPresetState(home);
+  out.push("");
+  out.push(`  预设             ${PRESET_NAME}（id=${PRESET_ID}）`);
+  out.push(
+    preset
+      ? (preset.registered
+        ? `  预设注册        已注册（${preset.rows} 行工具栈）`
+        : `  预设注册        失败：${preset.error || "未知"}`)
+      : "  预设注册        未注册（宿主还没写状态，或插件没装）",
+  );
+  out.push(
+    settings.presetMode === false
+      ? "  破甲范围         全部会话（presetMode 关）"
+      : (preset && preset.registered
+        ? `  破甲范围         仅「${PRESET_NAME}」预设的会话`
+        : "  破甲范围         全部会话（预设未注册，暂回退全量）"),
+  );
   return out.join("\n");
 }
 
