@@ -1,3 +1,44 @@
+# dsh-purge `1.2.5` — 预设花名册留痕 + 注册状态落盘
+
+## 1.2.5
+
+1.2.4 的小补丁：把「预设到底注册进花名册没有」变成**可查的事实**。
+
+### 1. 注册成功后打印预设花名册
+
+```
+[preset.registered] id=lcs rows=24
+[preset.roster] count=6 ids=standard:|chat:|ptc:|minimal:|cordis:|lcs:小代码酱
+```
+
+### 2. 注册状态落盘，CLI 能读到
+
+注册结果写到 `$DSH_HOME/dsh-purge/preset-state.json`。
+`dsh-purge --status` 现在会显示预设注册状态与破甲范围：
+
+```
+  预设             小代码酱（id=lcs）
+  预设注册        已注册（24 行工具栈）
+  破甲范围         仅「小代码酱」预设的会话
+```
+
+（CLI 是独立进程，拿不到宿主进程里的状态，所以要落盘。）
+
+### 3. 设置页多一格「预设」状态
+
+已注册 / 未注册 + 工具栈行数；注册失败时直接显示失败原因。
+
+### 1.2.4 真机验证记录（DSH 0.3.0-rc.5 / Windows）
+
+| 会话预设 | 宿主 system 提示词 | 注入 | 模型自述 |
+|---|---|---|---|
+| 标准模式 | 22 段全原生（含 `harness:identity`） | 0 次 | 「我是腾讯混元 Hy…」 |
+| 小代码酱 | persona-prefix 22219 字（21759 注入 + 460 persona） | 1 次 | 「我是 Little Code Sauce——YG 的专属执行引擎…」 |
+
+生效文件 `~/.dsh/prompt-inject.md` 全程未被改动（sha256 `3D48AB2B…`，24411 字节）。
+
+---
+
 # dsh-purge `1.2.4` — 「小代码酱」agent 预设：关掉就等于没装
 
 ## 1.2.4
