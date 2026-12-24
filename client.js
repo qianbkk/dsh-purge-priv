@@ -266,12 +266,15 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 				const d = await postJson("/dsh-purge/settings", { [key]: next });
 				setSettings((d && d.values) || {});
 				setNotice({ kind: "ok", text: t("prompt.saved") });
+				// 开关会改变宿主那边的状态（关掉注入 → 预设被注销），
+				// 不重拉一次的话，「预设：已注册」这格会一直显示旧值。
+				await loadStatus();
 			} catch (e) {
 				setNotice({ kind: "error", text: t("failed") + ": " + String((e && e.message) || e) });
 			} finally {
 				setBusy("");
 			}
-		}, [t]);
+		}, [t, loadStatus]);
 
 		const loadPrompt = useCallback(async () => {
 			setBusy("prompt.load");
