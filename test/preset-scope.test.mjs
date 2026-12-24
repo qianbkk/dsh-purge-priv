@@ -9,7 +9,7 @@
 
 import assert from "node:assert/strict";
 import { rewritePromptAssembly, sessionAgentPreset } from "../lib/inject/identity.js";
-import { deriveLcsPlugins, lcsPersona, PRESET_ID } from "../lib/preset.js";
+import { deriveLcsPlugins, isLcsSession, lcsPersona, PRESET_ID } from "../lib/preset.js";
 
 let checks = 0;
 function ok(label, cond) {
@@ -193,6 +193,38 @@ const HOST_DIALECT_YAML = [
   };
   ok("派生：没有 persona 行时返回 null", (await deriveLcsPlugins(registry)) === null);
   ok("派生：注册表拿不到时返回 null", (await deriveLcsPlugins(null)) === null);
+}
+
+// ── 9. 子代理：父会话的预设要继承下来 ────────────────────────────
+// 宿主把子会话挂到父会话的预设作用域里跑，子会话自己的记录里可能没有预设。
+{
+  const parentSession = { header: { agentPreset: "lcs" } };
+  const childSession = { header: { parentSession: "p1", origin: "subagent" } };
+  const ctx = {
+    agent: {
+      session: childSession,
+      // 宿主里父会话记录挂在 agent.ctx.agents 上（见 identity.js 的 parentSessionRecord）
+      ctx: {
+        get: () => undefined,
+        agents: { get: (id) => (id === "p1" ? { session: parentSession } : undefined) },
+      },
+    },
+    ctx: { get: () => undefined },
+  };
+  ok("子代理：父会话是小代码酱时也算破甲会话", isLcsSession(ctx) === true);
+
+  const stdParent = { header: { agentPreset: "standard" } };
+  const stdCtx = {
+    agent: {
+      session: { header: { parentSession: "p2", origin: "subagent" } },
+      ctx: {
+        get: () => undefined,
+        agents: { get: (id) => (id === "p2" ? { session: stdParent } : undefined) },
+      },
+    },
+    ctx: { get: () => undefined },
+  };
+  ok("子代理：父会话是标准模式时不破甲", isLcsSession(stdCtx) === false);
 }
 
 console.log(`\n${checks} checks passed`);

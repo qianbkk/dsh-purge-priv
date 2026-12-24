@@ -4,7 +4,7 @@
 > 本仓库为个人自用维护分支，基于 [evilevil/dsh-purge-021rc2](https://github.com/evilevil/dsh-purge-021rc2) 与原作者小杨 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 构建。
 > 主分支只保留**提示词注入**能力；宿主补丁与红队演练台的完整版保留在分支 `full/0.2.2-rc.5`。
 
-- 版本：`1.2.5`
+- 版本：`1.2.6`
 - 适配：`@deepseek-ai/dsh` / `dsh-base` **0.3.0-rc.5**（Windows 桌面端已真机验证：宿主升级后注入不失效）
 - 许可：MIT（上游原作者：小杨 / YuJunZhiXue，0.2.1 适配：evilevil）
 
@@ -66,6 +66,11 @@ scripts/check-host.mjs        注入模式体检
   非小代码酱会话一行不改，小代码酱会话由组装期改写摘掉该段。
 - **预设没注册成功时退回旧行为**：宁可全部会话都注入（插件照样能用），
   也不要变成「装了但什么都不干」的死件；状态面板会显示失败原因。
+- **总开关关掉时预设也撤掉**：`enabled=false` 不只是不注入正文 ——
+  「小代码酱」会从宿主的预设列表里消失（1 秒内生效），人格也不再生效，
+  这样"关掉"在宿主那边看起来跟没装插件一模一样。开回来会自动重新注册。
+- **子代理继承父会话的预设**：宿主把子会话挂在父会话的预设作用域里跑，
+  所以小代码酱会话里派出去的子代理同样走破甲路径。
 
 开关 `presetMode`（默认开）控制这一整套行为；关掉它 = 回到 1.2.x 的「所有会话都注入」。
 
@@ -86,7 +91,7 @@ scripts/check-host.mjs        注入模式体检
 写进 profile 依赖（推荐）：
 
 ```json
-"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.5/dsh-purge-1.2.5.tgz"
+"dsh-purge": "https://github.com/qianbkk/dsh-purge-priv/releases/download/v1.2.6/dsh-purge-1.2.6.tgz"
 ```
 
 或直接解包到 `$DSH_HOME/profiles/<profile>/node_modules/dsh-purge`。

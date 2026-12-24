@@ -48,11 +48,13 @@ function printStatus() {
       : "  预设注册        未注册（宿主还没写状态，或插件没装）",
   );
   out.push(
-    settings.presetMode === false
-      ? "  破甲范围         全部会话（presetMode 关）"
-      : (preset && preset.registered
-        ? `  破甲范围         仅「${PRESET_NAME}」预设的会话`
-        : "  破甲范围         全部会话（预设未注册，暂回退全量）"),
+    settings.enabled === false
+      ? "  破甲范围         无（总开关关闭，预设已从宿主列表撤掉）"
+      : settings.presetMode === false
+        ? "  破甲范围         全部会话（presetMode 关）"
+        : (preset && preset.registered
+          ? `  破甲范围         仅「${PRESET_NAME}」预设的会话`
+          : "  破甲范围         全部会话（预设未注册，暂回退全量）"),
   );
   return out.join("\n");
 }
