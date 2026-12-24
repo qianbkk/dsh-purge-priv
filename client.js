@@ -23,8 +23,8 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 	}
 
 	const zh = {
-		"nav": "破甲插件",
-		"title": "dsh-purge 破甲插件",
+		"nav": "dsh-purge",
+		"title": "dsh-purge",
 		"intro": "只向 system 提示词注入内容，不修改宿主任何文件。宿主升级后依然可用。",
 		"mode": "模式",
 		"mode.inject-only": "注入模式",
@@ -63,8 +63,8 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 	};
 
 	const en = {
-		"nav": "Purge Plugin",
-		"title": "dsh-purge injection plugin",
+		"nav": "dsh-purge",
+		"title": "dsh-purge",
 		"intro": "Injects content into the system prompt only. No host file is ever modified.",
 		"mode": "Mode",
 		"mode.inject-only": "Injection only",
@@ -235,7 +235,18 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			}
 		}, []);
 
-		useEffect(() => { void loadStatus(); void loadRules(); }, [loadStatus, loadRules]);
+		// 取当前注入正文（磁盘上的那份）。面板打开时会静默拉一次，
+		// 不然 textarea 空着，看的人会以为"没有注入内容"。
+		const fetchPrompt = useCallback(async () => {
+			const d = await apiJson("/dsh-purge/override");
+			return String((d && d.content) || "");
+		}, []);
+
+		useEffect(() => {
+			void loadStatus();
+			void loadRules();
+			void fetchPrompt().then((text) => { setPromptText(text); }).catch(() => { /* 读取失败保持为空 */ });
+		}, [loadStatus, loadRules, fetchPrompt]);
 
 		const writeSwitch = useCallback(async (key, next) => {
 			setBusy(key);
@@ -255,15 +266,15 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			setBusy("prompt.load");
 			setNotice(null);
 			try {
-				const d = await apiJson("/dsh-purge/override");
-				setPromptText(String((d && d.content) || ""));
+				const text = await fetchPrompt();
+				setPromptText(text);
 				setNotice({ kind: "ok", text: t("prompt.loaded") });
 			} catch (e) {
 				setNotice({ kind: "error", text: t("failed") + ": " + String((e && e.message) || e) });
 			} finally {
 				setBusy("");
 			}
-		}, [t]);
+		}, [fetchPrompt, t]);
 
 		const savePrompt = useCallback(async () => {
 			setBusy("prompt.save");
@@ -347,6 +358,9 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			h("div", { className: "dshp-block" },
 				h("h3", { className: "dshp-block-title" }, t("prompt")),
 				h("div", { className: "dshp-set-hint" }, t("prompt.hint")),
+				status && status.override_path
+					? h("div", { className: "dshp-set-hint", style: { fontFamily: "var(--font-mono)", fontSize: "12px", wordBreak: "break-all" } }, status.override_path)
+					: null,
 				h("textarea", {
 					className: "dshp-textarea",
 					rows: 12,
