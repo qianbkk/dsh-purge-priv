@@ -74,6 +74,8 @@ scripts/check-host.mjs        注入模式体检
 
 开关 `presetMode`（默认开）控制这一整套行为；关掉它 = 回到 1.2.x 的「所有会话都注入」。
 
+完整方案、实现分层、判定链路与逐项对照见 **[docs/小代码酱预设方案.md](docs/小代码酱预设方案.md)**。
+
 ## 工作方式
 
 1. **正文来源**：`$DSH_HOME/prompt-inject.md`（可用 `dsh-purge --edit` 编辑）。
@@ -104,7 +106,7 @@ scripts/check-host.mjs        注入模式体检
 ```sh
 node test/identity.test.mjs      # 5 项：{{cwd}} 能力探测与降级
 node test/chatml-shell.test.mjs  # 7 项：ChatML 封壳
-node test/preset-scope.test.mjs  # 30 项：预设作用域（注入/透传/工具栈派生/宿主 YAML 方言）
+node test/preset-scope.test.mjs  # 32 项：预设作用域（注入/透传/工具栈派生/宿主 YAML 方言/子代理父链）
 node scripts/check-host.mjs      # 注入模式体检（主目录 / 模式 / 正文 / 开关 / 规则 / 入口）
 node bin/dsh-purge.js --status   # 运行时状态
 ```
