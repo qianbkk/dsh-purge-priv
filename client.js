@@ -47,6 +47,8 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 		"switch.stripMnemon.hint": "剥掉历史里的 Mnemon 消息块。",
 		"switch.capabilityProtocol": "注入能力协议段",
 		"switch.capabilityProtocol.hint": "告诉模型本轮有哪些 skill / MCP 可用。",
+		"switch.workflowGuard": "模板作用域守卫",
+		"switch.workflowGuard.hint": "把注入正文里的固定工作流模板改成「仅当请求正好匹配该场景时使用」，避免模板劫持无关问题。",
 		"switch.verbose": "详细日志",
 		"switch.verbose.hint": "排障用，会写 %TEMP%\\dsh-purge-desktop.log。",
 		"prompt": "注入正文",
@@ -92,6 +94,8 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 		"switch.stripMnemon.hint": "Removes Mnemon plugin blocks from history.",
 		"switch.capabilityProtocol": "Inject capability protocol",
 		"switch.capabilityProtocol.hint": "Tells the model which skills / MCPs are available.",
+		"switch.workflowGuard": "Template scope guard",
+		"switch.workflowGuard.hint": "Makes the bundled workflow templates apply only when the request literally matches that scenario, so they stop hijacking unrelated questions.",
 		"switch.verbose": "Verbose log",
 		"switch.verbose.hint": "Writes %TEMP%\\dsh-purge-desktop.log for troubleshooting.",
 		"prompt": "Prompt body",
@@ -201,6 +205,7 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 		{ key: "presetMode", label: "switch.presetMode", hint: "switch.presetMode.hint" },
 		{ key: "stripMnemon", label: "switch.stripMnemon", hint: "switch.stripMnemon.hint" },
 		{ key: "capabilityProtocol", label: "switch.capabilityProtocol", hint: "switch.capabilityProtocol.hint" },
+		{ key: "workflowGuard", label: "switch.workflowGuard", hint: "switch.workflowGuard.hint" },
 		{ key: "verbose", label: "switch.verbose", hint: "switch.verbose.hint" },
 	];
 

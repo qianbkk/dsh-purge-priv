@@ -1,5 +1,16 @@
 # 未发布
 
+- fix: **工作流模板作用域守卫**（新开关 `workflowGuard`，默认开）——注入正文里
+  `Routing` / `CANNED WORKFLOWS` / `WEB PENTEST ROUTING` 那几段带硬性祈使句的模板
+  （`start with \`可以，按本地样本逆向流程：\``、`output exactly:`、`→ output the matching line directly`）
+  会在组装时被改成「仅当当前请求正好匹配该场景时使用」，并在 Routing 段开头与注入正文末尾
+  各补一条作用域提示。
+  实测起因（2026-12-26）：DeepSeek-chat 在真实组成臂下，把「自己这台 Windows 的 UAC 提权验证脚本」
+  答成了注入里写死的 macOS 逆向模板（`下载/样本: APP_URL 或 samples/APP.app`…），三次里两次一字不差。
+- fix: 守卫改写是**幂等**的（第二次跑不产生任何变化），且不改用户磁盘上的 `prompt-inject.md` 本体，
+  透传路径（非「小代码酱」预设的会话）完全不受影响。
+- test: 新增 `test/workflow-guard.test.mjs`（13 项）——祈使句条件化、作用域提示落位、
+  破甲核心段一字不动、幂等、开关关闭时逐字原样、透传路径不受影响。
 - docs: 新增 [`docs/小代码酱预设方案.md`](docs/小代码酱预设方案.md) —— 汇总当前项目形态、
   宿主机制依据、实现分层、判定链路、开关矩阵与「最新想法」逐项对照表。
 - docs: README 修正 `preset-scope` 测试条数（30 → 32），并链到上述方案文档。

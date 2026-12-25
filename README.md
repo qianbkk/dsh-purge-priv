@@ -82,9 +82,11 @@ scripts/check-host.mjs        注入模式体检
    内容**原样**进 system，不整理、不裁剪。
 2. **注入时机**：宿主组装 system 提示词时，本插件的 section 会被追加；同时用 assemble guard
    在组装末尾做兜底改写（防止宿主把段过滤掉）。
-3. **开关**：五个开关写在 `$DSH_HOME/dsh-purge/settings.json`（`enabled` / `presetMode` /
-   `stripMnemon` / `capabilityProtocol` / `verbose`）。**每轮组装都读一次磁盘**，
+3. **开关**：六个开关写在 `$DSH_HOME/dsh-purge/settings.json`（`enabled` / `presetMode` /
+   `stripMnemon` / `capabilityProtocol` / `workflowGuard` / `verbose`）。**每轮组装都读一次磁盘**，
    所以改开关下一轮对话即生效，不需要重启客户端。
+   `workflowGuard`（模板作用域守卫，默认开）会在组装时把注入正文里的固定工作流模板
+   改成「仅当当前请求正好匹配该场景时使用」，避免模板劫持无关问题。
 4. **不依赖宿主设置通道**：DSH 0.3.0 删掉了 `settings.register()`，原生配置表单要求插件条目
    落在宿主 include 树内且 id 全局唯一，路径脆弱。注入模式自建存储，宿主升级不受影响。
 
@@ -107,6 +109,7 @@ scripts/check-host.mjs        注入模式体检
 node test/identity.test.mjs      # 5 项：{{cwd}} 能力探测与降级
 node test/chatml-shell.test.mjs  # 7 项：ChatML 封壳
 node test/preset-scope.test.mjs  # 32 项：预设作用域（注入/透传/工具栈派生/宿主 YAML 方言/子代理父链）
+node test/workflow-guard.test.mjs # 13 项：工作流模板作用域守卫（去劫持）
 node scripts/check-host.mjs      # 注入模式体检（主目录 / 模式 / 正文 / 开关 / 规则 / 入口）
 node bin/dsh-purge.js --status   # 运行时状态
 ```
